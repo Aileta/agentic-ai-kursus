@@ -15,7 +15,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,13 +23,15 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Выгрузить новые сообщения
+        timeout-minutes: 8
         env:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
           TG_SESSION: ${{ secrets.TG_SESSION }}
           TG_CHAT: ${{ secrets.TG_CHAT }}
-        run: python scripts/fetch.py
+        run: python -u scripts/fetch.py
       - name: Сохранить в репозиторий
+        if: always()   # сохранить и частичную выгрузку, если шаг выше упал
         run: |
           git config user.name "kursus-bot"
           git config user.email "actions@users.noreply.github.com"
