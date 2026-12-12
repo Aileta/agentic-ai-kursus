@@ -1,0 +1,38 @@
+name: Выгрузка группы курса
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # раз в час, в 17 минут (UTC)
+  workflow_dispatch:        # кнопка «Run workflow» для ручного запуска
+
+permissions:
+  contents: write           # чтобы записать новые сообщения в репозиторий
+
+concurrency:
+  group: fetch              # никогда два запуска одновременно (одна сессия Telegram)
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Выгрузить новые сообщения
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+        run: python scripts/fetch.py
+      - name: Сохранить в репозиторий
+        run: |
+          git config user.name "kursus-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Новые сообщения группы $(date -u +%F' '%H:%M)"
+          git push
