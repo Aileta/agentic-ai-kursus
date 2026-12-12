@@ -42,6 +42,8 @@ async def main():
 
     DATA.mkdir(exist_ok=True); FILES.mkdir(exist_ok=True)
     last_id = load_state()
+    # новая сессия на сервере не знает группу по номеру: сначала загружаем список чатов
+    await client.get_dialogs()
     entity = await client.get_entity(chat)
     new = 0
     # reverse=True — от старых к новым; min_id — только то, чего ещё нет
