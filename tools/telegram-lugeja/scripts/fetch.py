@@ -8,7 +8,7 @@
   data/files/           — вложения (документы, фото) до MAX_MB
   data/state.json       — номер последнего выгруженного сообщения
 """
-import asyncio, json, os, re
+import asyncio, json, logging, os, re, time
 from datetime import timezone
 from pathlib import Path
 from telethon import TelegramClient
@@ -19,6 +19,10 @@ FILES = DATA / "files"
 STATE = DATA / "state.json"
 MAX_MB = float(os.environ.get("MAX_MB", "20"))
 URL_RE = re.compile(r"https?://\S+")
+# за один запуск не больше: первая выгрузка истории идёт по частям, следующий запуск продолжит
+MAX_PER_RUN = int(os.environ.get("MAX_PER_RUN", "300"))
+MAX_SECONDS = int(os.environ.get("MAX_SECONDS", "360"))
+logging.basicConfig(level=logging.WARNING)  # видно паузы Telegram (FloodWait)
 
 
 def safe(name: str) -> str:
@@ -36,12 +40,17 @@ async def main():
     chat = int(chat) if chat.lstrip("-").isdigit() else chat
     client = TelegramClient(StringSession(os.environ["TG_SESSION"]),
                             int(os.environ["TG_API_ID"]), os.environ["TG_API_HASH"])
+    print("Подключаюсь к Telegram…", flush=True)
     await client.connect()
     if not await client.is_user_authorized():
         raise SystemExit("Сессия недействительна: заново запустите login_mac.py и обновите TG_SESSION")
 
     DATA.mkdir(exist_ok=True); FILES.mkdir(exist_ok=True)
     last_id = load_state()
+    # новая сессия на сервере не знает группу по номеру: сначала загружаем список чатов
+    await client.get_dialogs()
+    print("Список чатов загружен", flush=True)
+    started = time.monotonic()
     entity = await client.get_entity(chat)
     new = 0
     # reverse=True — от старых к новым; min_id — только то, чего ещё нет
@@ -62,12 +71,20 @@ async def main():
         }
         if m.file:
             size_mb = (m.file.size or 0) / 1e6
-            fname = f"{m.id}_{safe(m.file.name or ('photo' + (m.file.ext or '.jpg')))}"
-            if size_mb <= MAX_MB:
-                await m.download_media(file=str(FILES / fname))
-                rec["file"] = f"files/{fname}"
+            kind = "видео" if (m.video or m.video_note or m.gif) else "аудио" if (m.audio or m.voice) else None
+            fname = f"{m.id}_{safe(m.file.name or ('file' + (m.file.ext or '')))}"
+            if kind:
+                rec["file"] = f"({kind} {size_mb:.0f} МБ, не скачано: смотреть в Telegram)"
+            elif not m.file.size or size_mb > MAX_MB:
+                rec["file"] = f"(не скачан: размер {size_mb:.0f} МБ)"
             else:
-                rec["file"] = f"(не скачан: {size_mb:.0f} МБ > {MAX_MB:.0f})"
+                path = FILES / fname
+                await m.download_media(file=str(path))
+                if path.exists() and path.stat().st_size > MAX_MB * 1e6:  # подстраховка
+                    path.unlink()
+                    rec["file"] = "(не скачан: файл больше лимита)"
+                else:
+                    rec["file"] = f"files/{fname}"
 
         with open(DATA / "messages.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -87,6 +104,11 @@ async def main():
         last_id = m.id
         new += 1
         STATE.write_text(json.dumps({"last_id": last_id}))  # после каждого — не потеряем при сбое
+        if new % 50 == 0:
+            print(f"  …{new} сообщений", flush=True)
+        if new >= MAX_PER_RUN or time.monotonic() - started > MAX_SECONDS:
+            print("Лимит запуска: остальное — в следующий раз", flush=True)
+            break
 
     await client.disconnect()
     print(f"Новых сообщений: {new}, последнее #{last_id}")
