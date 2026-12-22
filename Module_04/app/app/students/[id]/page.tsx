@@ -16,7 +16,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   if (!s) notFound();
   const next = nextStages(s.stage_id);
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4">
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem><BreadcrumbLink render={<Link href="/students" />}>Ученики</BreadcrumbLink></BreadcrumbItem>
@@ -26,7 +26,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       </Breadcrumb>
       <Card>
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="text-xl">{s.full_name}</CardTitle>
+          <CardTitle className="big-num text-3xl">{s.full_name}</CardTitle>
           <div className="flex items-center gap-2"><StageBadge name={s.stage_name} tone={s.stage_tone} /><StageMenu studentId={s.id} next={next} /></div>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">

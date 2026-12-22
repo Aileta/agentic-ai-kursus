@@ -1,14 +1,16 @@
-import { Badge } from "@/components/ui/badge";
-
-const tones: Record<string, string> = {
-  slate: "bg-slate-500/15 text-slate-700 dark:text-slate-300",
-  blue: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
-  violet: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  amber: "bg-amber-500/20 text-amber-800 dark:text-amber-300",
-  green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  red: "bg-red-500/15 text-red-700 dark:text-red-300",
+const colors: Record<string, string> = {
+  slate: "#94a3b8", blue: "#60a5fa", violet: "#a78bfa", amber: "#fbbf24", green: "#34d399", red: "#f87171",
 };
 
+export function stageColor(tone: string) {
+  return colors[tone] ?? colors.slate;
+}
+
 export function StageBadge({ name, tone }: { name: string; tone: string }) {
-  return <Badge variant="ghost" className={tones[tone] ?? tones.slate}>{name}</Badge>;
+  const c = stageColor(tone);
+  return (
+    <span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ color: c, background: `${c}22` }}>
+      {name}
+    </span>
+  );
 }

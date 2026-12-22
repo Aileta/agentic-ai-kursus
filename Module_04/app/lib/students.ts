@@ -123,3 +123,8 @@ export function addPayment(studentId: number, amount: number) {
     .prepare("INSERT INTO payments (student_id, amount, paid_at) VALUES (?,?,?)")
     .run(studentId, amount, new Date().toISOString().slice(0, 10));
 }
+
+/** «Застряли»: на этапе «Практика», но ни одного занятия практики — к аттестации не пустят. */
+export function stuckStudents(): Student[] {
+  return listStudents().filter((s) => s.stage_name === "Практика" && s.practice === 0);
+}

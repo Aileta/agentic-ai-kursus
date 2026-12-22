@@ -14,7 +14,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const stages = listStages();
   const students = listStudents(q, stageId);
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="space-y-4">
       <form className="flex flex-wrap gap-2">
         <Input name="q" defaultValue={q} placeholder="Поиск: имя, почта, телефон" className="max-w-xs" />
         {stageId ? <input type="hidden" name="stage" value={stageId} /> : null}
@@ -28,7 +28,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           </Button>
         ))}
       </div>
-      <div className="rounded-lg border">
+      <div className="border-border bg-card overflow-hidden rounded-2xl border">
         <Table>
           <TableHeader>
             <TableRow>
