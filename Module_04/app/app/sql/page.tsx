@@ -45,7 +45,7 @@ export default async function SqlPage({ searchParams }: { searchParams: Promise<
   const tables = db.prepare("SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all() as { name: string; sql: string }[];
   const counts = Object.fromEntries(tables.map((t) => [t.name, (db.prepare(`SELECT COUNT(*) n FROM ${t.name}`).get() as { n: number }).n]));
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="space-y-4">
       <Card>
         <CardHeader><CardTitle>Схема базы</CardTitle></CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
