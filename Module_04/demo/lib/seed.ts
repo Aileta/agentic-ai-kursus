@@ -15,7 +15,8 @@ export function seed(db: Db) {
   const insTr = db.prepare("INSERT INTO stage_transitions VALUES (?,?)");
   [[1,2],[1,7],[2,3],[2,7],[3,4],[3,7],[4,5],[4,3],[4,7],[5,6],[5,4]].forEach(([a, b]) => insTr.run(a, b));
   const first = ["Анна","Борис","Вера","Глеб","Дарья","Егор","Жанна","Игорь","Кира","Лев","Мира","Назар","Ольга","Павел","Рита","Савва","Тина","Усман","Фёдор","Хлоя"];
-  const last = ["Алмазов","Белова","Верный","Громова","Данилов","Ежова","Зорин","Ильина","Ключев","Лесная","Маяков","Нестеров","Орлова","Птахин","Рябова","Светлов"];
+  const last = [["Алмазов","Алмазова"],["Беляев","Беляева"],["Верный","Верная"],["Громов","Громова"],["Данилов","Данилова"],["Ежов","Ежова"],["Зорин","Зорина"],["Ильин","Ильина"],["Ключев","Ключева"],["Лесной","Лесная"],["Маяков","Маякова"],["Нестеров","Нестерова"],["Орлов","Орлова"],["Птахин","Птахина"],["Рябов","Рябова"],["Светлов","Светлова"]];
+  const fem = ["Анна","Вера","Дарья","Жанна","Кира","Мира","Ольга","Рита","Тина","Хлоя"];
   const programs = ["Базовая программа", "Расширенная программа", "Интенсив"];
   const price: Record<string, number> = { "Базовая программа": 400, "Расширенная программа": 650, "Интенсив": 900 };
   const insSt = db.prepare("INSERT INTO students (id,full_name,phone,email,program,stage_id,created_at,docs) VALUES (?,?,?,?,?,?,?,?)");
@@ -24,7 +25,7 @@ export function seed(db: Db) {
   const insHist = db.prepare("INSERT INTO stage_history (student_id,from_stage_id,to_stage_id,changed_at) VALUES (?,?,?,?)");
   db.transaction(() => {
     for (let i = 0; i < 48; i++) {
-      const name = `${pick(first)} ${pick(last)}`;
+      const name = (() => { const f = pick(first); const l = pick(last); return `${f} ${l[fem.includes(f) ? 1 : 0]}`; })();
       const r = rnd();
       const stage = r < 0.14 ? 1 : r < 0.28 ? 2 : r < 0.5 ? 3 : r < 0.72 ? 4 : r < 0.82 ? 5 : r < 0.93 ? 6 : 7;
       const program = pick(programs);

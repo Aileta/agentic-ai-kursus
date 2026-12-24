@@ -14,7 +14,7 @@ export default function AdmissionPage() {
     .filter((s) => s.stage_name === "Практика" || s.stage_name === "Аттестация")
     .sort((a, b) => Number(admission(b).ok) - Number(admission(a).ok));
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <h1 className="heading text-2xl font-semibold">Аттестация</h1>
       <p className="text-muted-foreground text-sm">Допуск: оплата полностью, курс пройден полностью, документы сданы. Пока есть долг, перевести на аттестацию нельзя.</p>
       <div className="border-border bg-card overflow-hidden rounded-2xl border">
