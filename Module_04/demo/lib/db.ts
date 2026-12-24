@@ -43,5 +43,5 @@ export type Stage = { id: number; name: string; position: number; tone: string }
 export type Student = {
   id: number; full_name: string; phone: string; email: string; program: string;
   stage_id: number; stage_name: string; stage_tone: string; created_at: string;
-  theory: number; practice: number; paid: number;
+  theory: number; practice: number; paid: number; docs: number;
 };

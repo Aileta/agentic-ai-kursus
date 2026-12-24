@@ -20,6 +20,8 @@ function Students() {
   if (!db) return <p className="text-muted-foreground py-10 text-center text-sm">Загрузка…</p>;
   const stages = listStages(db);
   const students = listStudents(db, q || undefined, stageId);
+  const counts: Record<number, number> = {};
+  for (const x of listStudents(db, q || undefined)) counts[x.stage_id] = (counts[x.stage_id] ?? 0) + 1;
   const href = (stage?: number) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
@@ -28,6 +30,7 @@ function Students() {
   };
   return (
     <div className="space-y-4">
+      <h1 className="heading text-2xl font-semibold">Ученики</h1>
       <form
         className="flex flex-wrap gap-2"
         onSubmit={(e) => {
@@ -45,7 +48,7 @@ function Students() {
         <Button nativeButton={false} size="sm" variant={stageId ? "ghost" : "secondary"} render={<Link href={href()} />}>Все</Button>
         {stages.map((s) => (
           <Button key={s.id} nativeButton={false} size="sm" variant={stageId === s.id ? "secondary" : "ghost"} render={<Link href={href(s.id)} />}>
-            {s.name}
+            {s.name} <span className="text-muted-foreground tabular-nums">{counts[s.id] ?? 0}</span>
           </Button>
         ))}
       </div>
