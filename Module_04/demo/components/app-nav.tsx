@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { BarChart3, Database, GraduationCap, Search, Users, Wallet } from "lucide-react";
+import { BarChart3, Command, Database, GraduationCap, Search, Users, Wallet } from "lucide-react";
 
 const items = [
   { href: "/", label: "Обзор", icon: BarChart3 },
@@ -52,7 +52,7 @@ export function AppNav() {
         <div className="border-border bg-card text-muted-foreground flex w-60 items-center gap-2 rounded-xl border px-3 py-1.5 text-sm">
           <Search className="size-4" />
           <input ref={input} placeholder="Поиск" className="placeholder:text-muted-foreground w-full bg-transparent outline-none" />
-          <kbd className="text-xs">⌘K</kbd>
+          <kbd className="flex items-center text-xs"><Command className="size-3" />K</kbd>
         </div>
       </form>
     </>

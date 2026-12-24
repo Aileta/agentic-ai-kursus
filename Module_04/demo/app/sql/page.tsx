@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { useDb } from "@/lib/use-db";
 import type { Db } from "@/lib/db";
 import base from "@/lib/base-page.json";
@@ -87,12 +88,12 @@ function Sql() {
             <details key={t.name} className="group border-border rounded-xl border px-4 py-3 text-sm">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 select-none [&::-webkit-details-marker]:hidden">
                 <span className="font-medium">{t.title}</span>
-                <span className="text-muted-foreground flex items-center gap-3 tabular-nums">{(db.prepare(`SELECT COUNT(*) n FROM ${t.name}`).get() as { n: number }).n}<span className="transition-transform group-open:rotate-90">›</span></span>
+                <span className="text-muted-foreground flex items-center gap-3 tabular-nums">{(db.prepare(`SELECT COUNT(*) n FROM ${t.name}`).get() as { n: number }).n}<ChevronRight className="size-3.5 transition-transform group-open:rotate-90" /></span>
               </summary>
               <div className="border-border mt-3 space-y-1.5 border-t pt-3 text-[13px]">
                 <div className="text-muted-foreground flex justify-between gap-3"><span>Таблица</span><span>{t.name}</span></div>
                 {t.fields.map(([col, label, link]) => (
-                  <div key={col} className="flex justify-between gap-3"><span>{label}{link && <span className="text-muted-foreground"> → {link}</span>}</span><span className="text-muted-foreground">{col}</span></div>
+                  <div key={col} className="flex justify-between gap-3"><span>{label}{link && <span className="text-muted-foreground"><ArrowRight className="mx-1 inline size-3" />{link}</span>}</span><span className="text-muted-foreground">{col}</span></div>
                 ))}
               </div>
             </details>
