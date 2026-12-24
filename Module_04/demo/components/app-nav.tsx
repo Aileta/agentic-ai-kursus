@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { BarChart3, Database, GraduationCap, Search, Users, Wallet } from "lucide-react";
 
 const items = [
@@ -34,12 +35,14 @@ export function AppNav() {
             <i.icon className="size-4" />{i.label}
           </Link>
         ))}
+        <ThemeToggle className="mt-auto" />
       </aside>
       <header className="border-border bg-background/80 sticky top-0 z-20 border-b backdrop-blur md:hidden">
         <nav className="flex gap-1 overflow-x-auto px-3 py-2.5">
           {items.map((i) => (
             <Link key={i.href} href={i.href} className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm ${active(i.href) ? "bg-accent text-primary font-semibold" : "text-muted-foreground"}`}>{i.label}</Link>
           ))}
+          <ThemeToggle className="ml-auto" />
         </nav>
       </header>
       <form
