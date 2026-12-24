@@ -21,7 +21,7 @@ function Student() {
   if (!s) return <p className="text-muted-foreground py-10 text-center text-sm">Ученик не найден</p>;
   const next = nextStages(db, s.stage_id);
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem><BreadcrumbLink render={<Link href="/students/" />}>Ученики</BreadcrumbLink></BreadcrumbItem>
@@ -30,7 +30,7 @@ function Student() {
         </BreadcrumbList>
       </Breadcrumb>
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader className="flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="big-num text-3xl">{s.full_name}</CardTitle>
           <div className="flex items-center gap-2"><StageBadge name={s.stage_name} tone={s.stage_tone} /><StageMenu studentId={s.id} next={next} /></div>
         </CardHeader>
