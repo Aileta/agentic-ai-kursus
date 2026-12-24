@@ -51,6 +51,7 @@ function Sql() {
   const counts = Object.fromEntries(tables.map((t) => [t.name, (db.prepare(`SELECT COUNT(*) n FROM ${t.name}`).get() as { n: number }).n]));
   return (
     <div className="space-y-4">
+      <h1 className="heading text-2xl font-semibold">База</h1>
       <Card>
         <CardHeader><CardTitle>Схема базы</CardTitle></CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">

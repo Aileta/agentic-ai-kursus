@@ -198,6 +198,8 @@
   font-variant-numeric: tabular-nums;
   color: var(--big);
 }
+kbd, code, pre, samp { font-family: inherit; }
+[data-sonner-toaster], [data-sonner-toast] { font-family: inherit !important; }
 .heading { font-family: Geologica, ui-sans-serif, system-ui, sans-serif; }
 .dark .robot { filter: brightness(0.6) contrast(1.05); opacity: 0.55; }
 @media (max-width: 767px) { .dark .robot { opacity: 0.3; } }

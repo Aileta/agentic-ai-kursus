@@ -23,7 +23,7 @@ export default function AdmissionPage() {
             <TableRow>
               <TableHead>Ученик</TableHead>
               <TableHead className="hidden sm:table-cell">Этап</TableHead>
-              <TableHead>Условия</TableHead>
+              <TableHead className="hidden sm:table-cell">Условия</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -34,10 +34,11 @@ export default function AdmissionPage() {
                 <TableRow key={s.id}>
                   <TableCell>
                     <Link href={`/student/?id=${s.id}`} className="font-medium hover:underline">{s.full_name}</Link>
+                    <div className="mt-1 sm:hidden"><AdmissionMarks s={s} /></div>
                     {!a.ok && <div className="text-bad text-xs">{a.missing.join(" · ")}</div>}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell"><StageBadge name={s.stage_name} tone={s.stage_tone} /></TableCell>
-                  <TableCell><AdmissionMarks s={s} /></TableCell>
+                  <TableCell className="hidden sm:table-cell"><AdmissionMarks s={s} /></TableCell>
                   <TableCell className="text-right"><StageMenu studentId={s.id} next={nextStages(db, s.stage_id)} /></TableCell>
                 </TableRow>
               );

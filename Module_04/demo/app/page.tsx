@@ -50,7 +50,7 @@ export default function Home() {
             <Link href="/admission/" className="text-primary text-xs hover:underline">все</Link>
           </div>
           {ready.slice(0, 4).map((s) => (
-            <Link key={s.id} href={`/student/?id=${s.id}`} className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b py-2 text-sm last:border-0 hover:opacity-80">
+            <Link key={s.id} href={`/student/?id=${s.id}`} className="border-border flex flex-col items-start justify-between gap-1 border-b py-2 text-sm last:border-0 hover:opacity-80 sm:flex-row sm:items-center sm:gap-4">
               <span>{s.full_name}</span>
               <span className="flex items-center gap-3">
                 <AdmissionMarks s={s} />

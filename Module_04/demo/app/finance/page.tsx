@@ -17,7 +17,7 @@ export default function FinancePage() {
           <TableHeader>
             <TableRow>
               <TableHead>Ученик</TableHead>
-              <TableHead>Этап</TableHead>
+              <TableHead className="hidden sm:table-cell">Этап</TableHead>
               <TableHead className="hidden text-right sm:table-cell">Цена</TableHead>
               <TableHead className="text-right">Оплачено</TableHead>
               <TableHead className="text-right">Остаток</TableHead>
@@ -27,7 +27,7 @@ export default function FinancePage() {
             {rows.map((s) => (
               <TableRow key={s.id}>
                 <TableCell><Link href={`/student/?id=${s.id}`} className="font-medium hover:underline">{s.full_name}</Link></TableCell>
-                <TableCell><StageBadge name={s.stage_name} tone={s.stage_tone} /></TableCell>
+                <TableCell className="hidden sm:table-cell"><StageBadge name={s.stage_name} tone={s.stage_tone} /></TableCell>
                 <TableCell className="hidden text-right tabular-nums sm:table-cell">{PRICE[s.program]}</TableCell>
                 <TableCell className="text-right tabular-nums">{s.paid}</TableCell>
                 <TableCell className={`text-right tabular-nums ${debt(s) > 0 ? "text-bad font-medium" : "text-muted-foreground"}`}>{debt(s) > 0 ? debt(s) : "—"}</TableCell>

@@ -9,7 +9,7 @@ export function stageColor(tone: string) {
 export function StageBadge({ name, tone }: { name: string; tone: string }) {
   const c = stageColor(tone);
   return (
-    <span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ color: c, background: `${c}22` }}>
+    <span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ color: `color-mix(in srgb, ${c} 55%, var(--foreground))`, background: `${c}26` }}>
       {name}
     </span>
   );
