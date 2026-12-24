@@ -1,0 +1,22 @@
+# Автотесты правил приложения (Module_04/demo): переходы между этапами, допуск к аттестации, список «Кто готов».
+# Запускаются при каждом PR и при влитии в main. Публикацию демо (demo-pages.yml) не затрагивают.
+name: Автотесты М04
+on:
+  pull_request:
+    paths: ["Module_04/demo/**", ".github/workflows/tests.yml"]
+  push:
+    branches: [main]
+    paths: ["Module_04/demo/**", ".github/workflows/tests.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: Module_04/demo/package-lock.json }
+      - run: npm ci
+        working-directory: Module_04/demo
+      - run: npm test
+        working-directory: Module_04/demo
