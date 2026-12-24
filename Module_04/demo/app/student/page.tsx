@@ -2,7 +2,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { getStudent, history, lessons, nextStages, payments } from "@/lib/students";
+import { AdmissionMarks } from "@/components/admission-marks";
+import { admission, getStudent, history, lessons, nextStages, payments } from "@/lib/students";
 import { useDb } from "@/lib/use-db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -10,7 +11,7 @@ import { StageBadge } from "@/components/stage-badge";
 import { StageMenu } from "@/components/stage-menu";
 import { StudentActions } from "@/components/student-actions";
 
-const PRICE: Record<string, number> = { "Базовая программа": 200, "Расширенная программа": 325, "Интенсив": 450 };
+const HALF: Record<string, number> = { "Базовая программа": 200, "Расширенная программа": 325, "Интенсив": 450 };
 
 function Student() {
   const db = useDb();
@@ -35,7 +36,8 @@ function Student() {
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           <div className="text-muted-foreground">{s.program} · {s.phone} · {s.email}</div>
-          <StudentActions studentId={s.id} price={PRICE[s.program] ?? 200} />
+          <div className="space-y-1"><div className="text-muted-foreground text-xs">Допуск к аттестации</div><AdmissionMarks s={s} />{!admission(s).ok && <div className="text-bad text-xs">{admission(s).missing.join(" · ")}</div>}</div>
+          <StudentActions studentId={s.id} price={HALF[s.program] ?? 200} docs={s.docs === 1} />
         </CardContent>
       </Card>
       <div className="grid gap-4 md:grid-cols-3">

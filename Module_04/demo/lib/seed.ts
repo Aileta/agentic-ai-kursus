@@ -18,7 +18,7 @@ export function seed(db: Db) {
   const last = ["Алмазов","Белова","Верный","Громова","Данилов","Ежова","Зорин","Ильина","Ключев","Лесная","Маяков","Нестеров","Орлова","Птахин","Рябова","Светлов"];
   const programs = ["Базовая программа", "Расширенная программа", "Интенсив"];
   const price: Record<string, number> = { "Базовая программа": 400, "Расширенная программа": 650, "Интенсив": 900 };
-  const insSt = db.prepare("INSERT INTO students (id,full_name,phone,email,program,stage_id,created_at) VALUES (?,?,?,?,?,?,?)");
+  const insSt = db.prepare("INSERT INTO students (id,full_name,phone,email,program,stage_id,created_at,docs) VALUES (?,?,?,?,?,?,?,?)");
   const insLesson = db.prepare("INSERT INTO lessons (student_id,kind,held_at) VALUES (?,?,?)");
   const insPay = db.prepare("INSERT INTO payments (student_id,amount,paid_at) VALUES (?,?,?)");
   const insHist = db.prepare("INSERT INTO stage_history (student_id,from_stage_id,to_stage_id,changed_at) VALUES (?,?,?,?)");
@@ -29,8 +29,10 @@ export function seed(db: Db) {
       const stage = r < 0.14 ? 1 : r < 0.28 ? 2 : r < 0.5 ? 3 : r < 0.72 ? 4 : r < 0.82 ? 5 : r < 0.93 ? 6 : 7;
       const program = pick(programs);
       const created = i * 2;
+      // документы: у аттестации и дальше есть всегда, у практики — у большинства, у теории — у части (без случайных чисел, чтобы данные не менялись)
+      const docs = stage >= 5 && stage !== 7 ? 1 : stage === 4 ? ((i * 7) % 10 < 7 ? 1 : 0) : stage === 3 ? ((i * 7) % 10 < 4 ? 1 : 0) : 0;
       const id = i + 1;
-      insSt.run(id, name, `+000 555 01${String(i).padStart(2, "0")}`, `student${i + 1}@example.test`, program, stage, day(created));
+      insSt.run(id, name, `+000 555 01${String(i).padStart(2, "0")}`, `student${i + 1}@example.test`, program, stage, day(created), docs);
       const path = stage === 7 ? [1, 2, 7] : Array.from({ length: stage }, (_, k) => k + 1);
       path.forEach((st, k) => insHist.run(id, k === 0 ? null : path[k - 1], st, day(created + k * 3)));
       if (stage >= 3 && stage !== 7) {

@@ -87,7 +87,7 @@ export function totals(db: Db) {
  * Правила:
  *  1. переход должен быть в таблице stage_transitions;
  *  2. «Теория» — только после первой оплаты;
- *  3. «Аттестация» — только после хотя бы одного занятия теории И одного практики.
+ *  3. «Аттестация» — только с допуском: оплачено полностью, курс пройден полностью, документы сданы.
  */
 export function changeStage(db: Db, studentId: number, toStageId: number): string | null {
   
@@ -99,8 +99,10 @@ export function changeStage(db: Db, studentId: number, toStageId: number): strin
   const allowed = nextStages(db, s.stage_id).some((x) => x.id === toStageId);
   if (!allowed) return `Нельзя перейти из «${s.stage_name}» в «${to.name}»`;
   if (to.name === "Теория" && s.paid <= 0) return "Сначала нужна оплата";
-  if (to.name === "Аттестация" && (s.theory < 1 || s.practice < 1))
-    return "К аттестации — только после теории и практики (нужно хотя бы по одному занятию)";
+  if (to.name === "Аттестация") {
+    const a = admission(s);
+    if (!a.ok) return `К аттестации не допущен: ${a.missing.join(", ")}`;
+  }
 
   const now = new Date().toISOString();
   db.transaction(() => {
@@ -127,4 +129,55 @@ export function addPayment(db: Db, studentId: number, amount: number) {
 /** «Застряли»: на этапе «Практика», но ни одного занятия практики — к аттестации не пустят. */
 export function stuckStudents(db: Db): Student[] {
   return listStudents(db).filter((s) => s.stage_name === "Практика" && s.practice === 0);
+}
+
+/** Полная цена программы (условные €, вымышленные). */
+export const PRICE: Record<string, number> = { "Базовая программа": 400, "Расширенная программа": 650, "Интенсив": 900 };
+/** «Курс пройден полностью»: сколько занятий нужно. */
+export const COURSE = { theory: 4, practice: 3 };
+
+export function debt(s: Student): number {
+  // долг считаем с этапа «Теория» (первая оплата уже была), у отказавшихся долга нет
+  if (s.stage_name === "Заявка" || s.stage_name === "Знакомство" || s.stage_name === "Отказ") return 0;
+  return Math.max(0, (PRICE[s.program] ?? 0) - s.paid);
+}
+
+/** Допуск к аттестации: три условия. Долг блокирует допуск. */
+export function admission(s: Student) {
+  const pay = debt(s) === 0 && s.paid >= (PRICE[s.program] ?? 0);
+  const course = s.theory >= COURSE.theory && s.practice >= COURSE.practice;
+  const docs = s.docs === 1;
+  const missing: string[] = [];
+  if (!pay) missing.push(`долг ${Math.max(0, (PRICE[s.program] ?? 0) - s.paid)} €`);
+  if (!course) missing.push(`курс ${Math.min(s.theory, COURSE.theory) + Math.min(s.practice, COURSE.practice)} из ${COURSE.theory + COURSE.practice}`);
+  if (!docs) missing.push("нет документов");
+  return { pay, course, docs, ok: pay && course && docs, missing };
+}
+
+export function setDocs(db: Db, studentId: number, value: boolean) {
+  db.prepare("UPDATE students SET docs = ? WHERE id = ?").run(value ? 1 : 0, studentId);
+}
+
+export function overview(db: Db) {
+  const all = listStudents(db);
+  const active = all.filter((s) => s.stage_name !== "Отказ");
+  const debtors = all.filter((s) => debt(s) > 0);
+  return {
+    students: all.length,
+    paid: all.reduce((a, s) => a + s.paid, 0),
+    debt: debtors.reduce((a, s) => a + debt(s), 0),
+    debtors: debtors.length,
+    fullyPaid: active.filter((s) => debt(s) === 0 && s.paid > 0).length,
+  };
+}
+
+/** «Требует внимания»: только проблемы. */
+export function attention(db: Db) {
+  const rows: { s: Student; text: string; tone: "bad" | "warn" }[] = [];
+  for (const s of listStudents(db)) {
+    if (debt(s) > 0 && (s.stage_name === "Практика" || s.stage_name === "Аттестация")) rows.push({ s, text: `долг ${debt(s)} €`, tone: "bad" });
+    else if (s.stage_name === "Аттестация" && s.docs === 0) rows.push({ s, text: "нет документов", tone: "warn" });
+    else if (s.stage_name === "Практика" && s.practice === 0) rows.push({ s, text: "нет занятий практики", tone: "warn" });
+  }
+  return rows.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === "bad" ? -1 : 1));
 }

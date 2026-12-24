@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { TopNav } from "@/components/top-nav";
+import { AppNav } from "@/components/app-nav";
+import { RobotBg } from "@/components/robot-bg";
 import { DbProvider } from "@/lib/db-context";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -20,8 +21,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full">
         <DbProvider>
-          <TopNav />
-          <main className="mx-auto max-w-5xl p-4 md:p-6">{children}</main>
+          <RobotBg />
+          <div className="relative z-10 flex min-h-screen flex-col md:flex-row">
+            <AppNav />
+            <main className="relative min-w-0 flex-1 p-4 md:p-8 md:pt-16">{children}</main>
+          </div>
         </DbProvider>
         <Toaster />
       </body>
