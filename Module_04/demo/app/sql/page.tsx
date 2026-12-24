@@ -63,7 +63,7 @@ function Sql() {
                 {cols.map((c) => {
                   const fk = fks.find((f) => f.from === c.name);
                   return (
-                    <div key={c.name} className="flex justify-between font-mono text-xs">
+                    <div key={c.name} className="flex justify-between text-xs">
                       <span>{c.name}{c.pk ? " 🔑" : ""}</span>
                       <span className="text-muted-foreground">{fk ? `→ ${fk.table}` : c.type}</span>
                     </div>
@@ -78,7 +78,7 @@ function Sql() {
         <Card key={x.title}>
           <CardHeader><CardTitle className="text-base">{x.title}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <pre className="bg-muted overflow-x-auto rounded-md p-3 font-mono text-xs">{x.sql}</pre>
+            <pre className="bg-muted overflow-x-auto rounded-md p-3 font-sans text-sm leading-relaxed whitespace-pre-wrap">{x.sql}</pre>
             <Result db={db} sql={x.sql} />
           </CardContent>
         </Card>
@@ -87,7 +87,7 @@ function Sql() {
         <CardHeader><CardTitle className="text-base">Свой запрос (только SELECT)</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); router.push(`/sql/?q=${encodeURIComponent(text)}`); }}>
-            <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="SELECT * FROM students LIMIT 5" className="font-mono" />
+            <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="SELECT * FROM students LIMIT 5" />
             <Button type="submit">Выполнить</Button>
           </form>
           {q && <Result db={db} sql={q} />}
