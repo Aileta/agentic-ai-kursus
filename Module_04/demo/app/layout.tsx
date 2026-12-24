@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // светлая тема днём, тёмная ночью — по настройке устройства
-const themeScript = `(function(){var m=matchMedia('(prefers-color-scheme: dark)');var f=function(){document.documentElement.classList.toggle('dark',m.matches)};f();m.addEventListener('change',f)})()`;
+const themeScript = `(function(){var m=matchMedia('(prefers-color-scheme: dark)');var f=function(){var t='auto';try{t=localStorage.getItem('theme')||'auto'}catch(e){}document.documentElement.classList.toggle('dark',t==='dark'||(t==='auto'&&m.matches))};f();m.addEventListener('change',f)})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
