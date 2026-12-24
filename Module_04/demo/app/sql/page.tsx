@@ -1,44 +1,70 @@
 "use client";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { useDb } from "@/lib/use-db";
 import type { Db } from "@/lib/db";
+import base from "@/lib/base-page.json";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-const QUERIES = [
-  { title: "Сколько учеников на каждом этапе", sql: `SELECT st.name AS этап, COUNT(s.id) AS учеников\nFROM stages st LEFT JOIN students s ON s.stage_id = st.id\nGROUP BY st.id ORDER BY st.position` },
-  { title: "Сумма оплат по программам", sql: `SELECT s.program AS программа, COUNT(DISTINCT s.id) AS платящих, SUM(p.amount) AS сумма\nFROM payments p JOIN students s ON s.id = p.student_id\nGROUP BY s.program ORDER BY сумма DESC` },
-  { title: "Готовы к аттестации: есть и теория, и практика", sql: `SELECT s.full_name AS ученик,\n  SUM(l.kind='theory') AS теория, SUM(l.kind='practice') AS практика\nFROM students s JOIN lessons l ON l.student_id = s.id\nWHERE s.stage_id = (SELECT id FROM stages WHERE name='Практика')\nGROUP BY s.id HAVING теория >= 1 AND практика >= 1` },
-  { title: "Ещё не могут идти на аттестацию: на практике, но без занятий практики", sql: `SELECT s.full_name AS ученик, COUNT(l.id) AS занятий_практики\nFROM students s LEFT JOIN lessons l ON l.student_id = s.id AND l.kind='practice'\nWHERE s.stage_id = (SELECT id FROM stages WHERE name='Практика')\nGROUP BY s.id HAVING занятий_практики = 0` },
-];
+const LIMIT = 15;
 
 function run(db: Db, sql: string) {
   const stmt = db.prepare(sql);
-  if (!stmt.isSelect) throw new Error("Разрешены только запросы SELECT");
-  const rows = stmt.all() as Record<string, unknown>[];
-  return { cols: stmt.columns().map((c) => c.name), rows };
+  if (!stmt.isSelect) throw new Error("разрешены только запросы SELECT");
+  return { rows: stmt.all() as Record<string, unknown>[], cols: stmt.columns().map((c) => c.name) };
+}
+
+// Числа с пробелом между тысячами, деньги с €, нулевой остаток — прочерк.
+function show(col: string, v: unknown) {
+  if (typeof v !== "number") return String(v ?? "—");
+  if (!base.money.includes(col)) return String(v);
+  return v ? `${v.toLocaleString("ru-RU")} €` : "—";
 }
 
 function Result({ db, sql }: { db: Db; sql: string }) {
+  let data: ReturnType<typeof run>;
   try {
-    const { cols, rows } = run(db, sql);
-    return (
+    data = run(db, sql);
+  } catch (e) {
+    return <p className="text-bad text-sm">Запрос не выполнен: {(e as Error).message}</p>;
+  }
+  const { cols, rows } = data;
+  const right = (c: string) => (rows.length > 0 && typeof rows[0][c] === "number" ? "text-right tabular-nums" : "");
+  return (
+    <div className="-mx-2">
       <Table>
-        <TableHeader><TableRow>{cols.map((c) => <TableHead key={c}>{c}</TableHead>)}</TableRow></TableHeader>
+        <TableHeader><TableRow>{cols.map((c) => <TableHead key={c} className={`text-muted-foreground text-xs font-medium ${right(c)}`}>{c}</TableHead>)}</TableRow></TableHeader>
         <TableBody>
-          {rows.slice(0, 15).map((r, i) => (
-            <TableRow key={i}>{cols.map((c) => <TableCell key={c}>{String(r[c] ?? "")}</TableCell>)}</TableRow>
+          {rows.slice(0, LIMIT).map((r, i) => (
+            <TableRow key={i}>{cols.map((c, j) => <TableCell key={c} className={right(c) || (j ? "" : "whitespace-normal")}>{show(c, r[c])}</TableCell>)}</TableRow>
           ))}
-          {rows.length === 0 && <TableRow><TableCell colSpan={cols.length} className="text-muted-foreground">Пусто</TableCell></TableRow>}
+          {rows.length === 0 && <TableRow><TableCell colSpan={cols.length || 1} className="text-muted-foreground">Ничего не найдено</TableCell></TableRow>}
         </TableBody>
       </Table>
-    );
-  } catch (e) {
-    return <p className="text-destructive text-sm">{(e as Error).message}</p>;
-  }
+      {rows.length > LIMIT && <p className="text-muted-foreground px-2 pt-3 text-xs">Показаны первые {LIMIT} из {rows.length}</p>}
+    </div>
+  );
+}
+
+function Question({ db, title, sql }: { db: Db; title: string; sql: string }) {
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-base font-semibold">{title}</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        <Result db={db} sql={sql} />
+        <details className="group">
+          <summary className="text-primary cursor-pointer list-none text-sm select-none [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">Показать запрос</span><span className="hidden group-open:inline">Скрыть запрос</span>
+          </summary>
+          <pre className="bg-accent text-muted-foreground mt-3 rounded-xl p-3 font-sans text-[13px] leading-relaxed break-words whitespace-pre-wrap">{sql}</pre>
+        </details>
+      </CardContent>
+    </Card>
+  );
 }
 
 function Sql() {
@@ -47,48 +73,38 @@ function Sql() {
   const q = useSearchParams().get("q") ?? "";
   const [text, setText] = useState(q);
   if (!db) return <p className="text-muted-foreground py-10 text-center text-sm">Загрузка…</p>;
-  const tables = db.prepare("SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all() as { name: string; sql: string }[];
-  const counts = Object.fromEntries(tables.map((t) => [t.name, (db.prepare(`SELECT COUNT(*) n FROM ${t.name}`).get() as { n: number }).n]));
+  const [stages, ready, missing, paid] = base.queries;
   return (
     <div className="space-y-4">
       <h1 className="heading text-2xl font-semibold">База</h1>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="min-w-0 space-y-4"><Question db={db} {...stages} /><Question db={db} {...ready} /></div>
+        <div className="min-w-0 space-y-4"><Question db={db} {...missing} /><Question db={db} {...paid} /></div>
+      </div>
       <Card>
-        <CardHeader><CardTitle>Схема базы</CardTitle></CardHeader>
-        <CardContent className="grid gap-3 md:grid-cols-2">
-          {tables.map((t) => {
-            const cols = db.prepare(`PRAGMA table_info(${t.name})`).all() as { name: string; type: string; pk: number }[];
-            const fks = db.prepare(`PRAGMA foreign_key_list(${t.name})`).all() as { from: string; table: string }[];
-            return (
-              <div key={t.name} className="rounded-lg border p-3 text-sm">
-                <div className="mb-1 flex justify-between font-medium"><span>{t.name}</span><span className="text-muted-foreground">{counts[t.name]} строк</span></div>
-                {cols.map((c) => {
-                  const fk = fks.find((f) => f.from === c.name);
-                  return (
-                    <div key={c.name} className="flex justify-between text-xs">
-                      <span>{c.name}{c.pk ? " 🔑" : ""}</span>
-                      <span className="text-muted-foreground">{fk ? `→ ${fk.table}` : c.type}</span>
-                    </div>
-                  );
-                })}
+        <CardHeader><CardTitle className="text-base font-semibold">Что хранится в базе</CardTitle></CardHeader>
+        <CardContent className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {base.tables.map((t) => (
+            <details key={t.name} className="group border-border rounded-xl border px-4 py-3 text-sm">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 select-none [&::-webkit-details-marker]:hidden">
+                <span className="font-medium">{t.title}</span>
+                <span className="text-muted-foreground flex items-center gap-3 tabular-nums">{(db.prepare(`SELECT COUNT(*) n FROM ${t.name}`).get() as { n: number }).n}<ChevronRight className="size-3.5 transition-transform group-open:rotate-90" /></span>
+              </summary>
+              <div className="border-border mt-3 space-y-1.5 border-t pt-3 text-[13px]">
+                <div className="text-muted-foreground flex justify-between gap-3"><span>Таблица</span><span>{t.name}</span></div>
+                {t.fields.map(([col, label, link]) => (
+                  <div key={col} className="flex justify-between gap-3"><span>{label}{link && <span className="text-muted-foreground"><ArrowRight className="mx-1 inline size-3" />{link}</span>}</span><span className="text-muted-foreground">{col}</span></div>
+                ))}
               </div>
-            );
-          })}
+            </details>
+          ))}
         </CardContent>
       </Card>
-      {QUERIES.map((x) => (
-        <Card key={x.title}>
-          <CardHeader><CardTitle className="text-base">{x.title}</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <pre className="bg-muted overflow-x-auto rounded-md p-3 font-sans text-sm leading-relaxed whitespace-pre-wrap">{x.sql}</pre>
-            <Result db={db} sql={x.sql} />
-          </CardContent>
-        </Card>
-      ))}
       <Card>
-        <CardHeader><CardTitle className="text-base">Свой запрос (только SELECT)</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base font-semibold">Свой запрос</CardTitle></CardHeader>
         <CardContent className="space-y-3">
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); router.push(`/sql/?q=${encodeURIComponent(text)}`); }}>
-            <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="SELECT * FROM students LIMIT 5" />
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); router.push(`/sql/?q=${encodeURIComponent(text)}`, { scroll: false }); }}>
+            <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="SELECT * FROM students" aria-label="Свой запрос" />
             <Button type="submit">Выполнить</Button>
           </form>
           {q && <Result db={db} sql={q} />}

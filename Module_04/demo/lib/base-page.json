@@ -1,0 +1,178 @@
+{
+  "money": [
+    "Оплачено",
+    "Остаток"
+  ],
+  "queries": [
+    {
+      "title": "Сколько учеников на каждом этапе?",
+      "sql": "SELECT st.name AS \"Этап\", COUNT(s.id) AS \"Учеников\"\nFROM stages st\nLEFT JOIN students s ON s.stage_id = st.id\nGROUP BY st.id\nORDER BY st.position"
+    },
+    {
+      "title": "Кто готов к аттестации?",
+      "sql": "SELECT s.full_name AS \"Ученик\", st.name AS \"Этап\"\nFROM students s\nJOIN stages st ON st.id = s.stage_id\nWHERE st.name IN ('Практика', 'Аттестация')\n  AND s.docs = 1\n  AND (SELECT COUNT(*) FROM lessons WHERE student_id = s.id AND kind = 'theory') >= 4\n  AND (SELECT COUNT(*) FROM lessons WHERE student_id = s.id AND kind = 'practice') >= 3\n  AND (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE student_id = s.id) >= CASE s.program WHEN 'Базовая программа' THEN 400 WHEN 'Расширенная программа' THEN 650 ELSE 900 END\nORDER BY s.full_name"
+    },
+    {
+      "title": "Чего не хватает до аттестации?",
+      "sql": "SELECT s.full_name AS \"Ученик\",\n  (MIN((SELECT COUNT(*) FROM lessons WHERE student_id = s.id AND kind = 'theory'), 4) + MIN((SELECT COUNT(*) FROM lessons WHERE student_id = s.id AND kind = 'practice'), 3)) || ' из 7' AS \"Курс\",\n  MAX(CASE s.program WHEN 'Базовая программа' THEN 400 WHEN 'Расширенная программа' THEN 650 ELSE 900 END - (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE student_id = s.id), 0) AS \"Остаток\",\n  CASE s.docs WHEN 1 THEN 'есть' ELSE 'нет' END AS \"Документы\"\nFROM students s\nJOIN stages st ON st.id = s.stage_id\nWHERE st.name = 'Практика'\n  AND NOT (s.docs = 1\n    AND (SELECT COUNT(*) FROM lessons WHERE student_id = s.id AND kind = 'theory') >= 4\n    AND (SELECT COUNT(*) FROM lessons WHERE student_id = s.id AND kind = 'practice') >= 3\n    AND (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE student_id = s.id) >= CASE s.program WHEN 'Базовая программа' THEN 400 WHEN 'Расширенная программа' THEN 650 ELSE 900 END)\nORDER BY s.full_name"
+    },
+    {
+      "title": "Сколько оплатили по программам?",
+      "sql": "SELECT s.program AS \"Программа\", COUNT(DISTINCT s.id) AS \"Учеников\", SUM(p.amount) AS \"Оплачено\"\nFROM payments p\nJOIN students s ON s.id = p.student_id\nGROUP BY s.program\nORDER BY SUM(p.amount) DESC"
+    }
+  ],
+  "tables": [
+    {
+      "name": "students",
+      "title": "Ученики",
+      "fields": [
+        [
+          "id",
+          "Номер"
+        ],
+        [
+          "full_name",
+          "Имя"
+        ],
+        [
+          "phone",
+          "Телефон"
+        ],
+        [
+          "email",
+          "Почта"
+        ],
+        [
+          "program",
+          "Программа"
+        ],
+        [
+          "stage_id",
+          "Этап",
+          "Этапы"
+        ],
+        [
+          "created_at",
+          "Дата заявки"
+        ],
+        [
+          "docs",
+          "Документы сданы"
+        ]
+      ]
+    },
+    {
+      "name": "lessons",
+      "title": "Занятия",
+      "fields": [
+        [
+          "id",
+          "Номер"
+        ],
+        [
+          "student_id",
+          "Ученик",
+          "Ученики"
+        ],
+        [
+          "kind",
+          "Теория или практика"
+        ],
+        [
+          "held_at",
+          "Дата"
+        ]
+      ]
+    },
+    {
+      "name": "payments",
+      "title": "Оплаты",
+      "fields": [
+        [
+          "id",
+          "Номер"
+        ],
+        [
+          "student_id",
+          "Ученик",
+          "Ученики"
+        ],
+        [
+          "amount",
+          "Сумма, €"
+        ],
+        [
+          "paid_at",
+          "Дата"
+        ]
+      ]
+    },
+    {
+      "name": "stage_history",
+      "title": "История этапов",
+      "fields": [
+        [
+          "id",
+          "Номер"
+        ],
+        [
+          "student_id",
+          "Ученик",
+          "Ученики"
+        ],
+        [
+          "from_stage_id",
+          "С какого этапа",
+          "Этапы"
+        ],
+        [
+          "to_stage_id",
+          "На какой этап",
+          "Этапы"
+        ],
+        [
+          "changed_at",
+          "Когда"
+        ]
+      ]
+    },
+    {
+      "name": "stages",
+      "title": "Этапы",
+      "fields": [
+        [
+          "id",
+          "Номер"
+        ],
+        [
+          "name",
+          "Название"
+        ],
+        [
+          "position",
+          "Порядок"
+        ],
+        [
+          "tone",
+          "Цвет"
+        ]
+      ]
+    },
+    {
+      "name": "stage_transitions",
+      "title": "Разрешённые переходы",
+      "fields": [
+        [
+          "from_stage_id",
+          "С какого этапа",
+          "Этапы"
+        ],
+        [
+          "to_stage_id",
+          "На какой этап",
+          "Этапы"
+        ]
+      ]
+    }
+  ]
+}

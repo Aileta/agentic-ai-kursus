@@ -101,7 +101,7 @@ export function changeStage(db: Db, studentId: number, toStageId: number): strin
   if (to.name === "Теория" && s.paid <= 0) return "Сначала нужна оплата";
   if (to.name === "Аттестация") {
     const a = admission(s);
-    if (!a.ok) return `К аттестации не допущен: ${a.missing.join(", ")}`;
+    if (!a.ok) return `Допуска к аттестации нет: ${a.missing.join(", ")}`;
   }
 
   const now = new Date().toISOString();

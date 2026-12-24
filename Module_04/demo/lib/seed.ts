@@ -17,6 +17,14 @@ export function seed(db: Db) {
   const first = ["Анна","Борис","Вера","Глеб","Дарья","Егор","Жанна","Игорь","Кира","Лев","Мира","Назар","Ольга","Павел","Рита","Савва","Тина","Усман","Фёдор","Хлоя"];
   const last = [["Алмазов","Алмазова"],["Беляев","Беляева"],["Верный","Верная"],["Громов","Громова"],["Данилов","Данилова"],["Ежов","Ежова"],["Зорин","Зорина"],["Ильин","Ильина"],["Ключев","Ключева"],["Лесной","Лесная"],["Маяков","Маякова"],["Нестеров","Нестерова"],["Орлов","Орлова"],["Птахин","Птахина"],["Рябов","Рябова"],["Светлов","Светлова"]];
   const fem = ["Анна","Вера","Дарья","Жанна","Кира","Мира","Ольга","Рита","Тина","Хлоя"];
+  // Без полных тёзок: если имя занято, берём следующую фамилию.
+  const used = new Set<string>();
+  const fullName = (f: string, l: string[]) => {
+    for (let k = last.indexOf(l); ; k++) {
+      const n = `${f} ${last[k % last.length][fem.includes(f) ? 1 : 0]}`;
+      if (!used.has(n)) { used.add(n); return n; }
+    }
+  };
   const programs = ["Базовая программа", "Расширенная программа", "Интенсив"];
   const price: Record<string, number> = { "Базовая программа": 400, "Расширенная программа": 650, "Интенсив": 900 };
   const insSt = db.prepare("INSERT INTO students (id,full_name,phone,email,program,stage_id,created_at,docs) VALUES (?,?,?,?,?,?,?,?)");
@@ -25,7 +33,7 @@ export function seed(db: Db) {
   const insHist = db.prepare("INSERT INTO stage_history (student_id,from_stage_id,to_stage_id,changed_at) VALUES (?,?,?,?)");
   db.transaction(() => {
     for (let i = 0; i < 48; i++) {
-      const name = (() => { const f = pick(first); const l = pick(last); return `${f} ${l[fem.includes(f) ? 1 : 0]}`; })();
+      const name = fullName(pick(first), pick(last));
       const r = rnd();
       const stage = r < 0.14 ? 1 : r < 0.28 ? 2 : r < 0.5 ? 3 : r < 0.72 ? 4 : r < 0.82 ? 5 : r < 0.93 ? 6 : 7;
       const program = pick(programs);
