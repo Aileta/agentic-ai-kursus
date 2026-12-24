@@ -32,7 +32,7 @@ export default function Home() {
           <CardContent>
             <div className="text-muted-foreground text-xs">Оплачено</div>
             <div className="big-num text-ok mt-1 text-3xl" style={{ color: "var(--ok)" }}>{eur(t.paid)}</div>
-            <div className="text-muted-foreground mt-1 text-xs">{t.fullyPaid} полных оплат</div>
+            <div className="text-muted-foreground mt-1 text-xs">полных оплат: {t.fullyPaid}</div>
           </CardContent>
         </Card>
         <Card>
@@ -54,7 +54,7 @@ export default function Home() {
               <span>{s.full_name}</span>
               <span className="flex items-center gap-3">
                 <AdmissionMarks s={s} />
-                {admission(s).ok && <span className="text-ok text-xs font-medium">допущен</span>}
+                {admission(s).ok && <span className="text-ok text-xs font-medium">допуск есть</span>}
               </span>
             </Link>
           ))}

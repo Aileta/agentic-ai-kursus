@@ -25,7 +25,7 @@ export function AppNav() {
     addEventListener("keydown", f);
     return () => removeEventListener("keydown", f);
   }, []);
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
+  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/s?\/$/, "")));
   return (
     <>
       <aside className="border-border bg-background/80 sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-1 border-r p-3 backdrop-blur md:flex">
