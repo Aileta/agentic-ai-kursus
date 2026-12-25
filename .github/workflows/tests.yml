@@ -18,5 +18,7 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: Module_04/demo/package-lock.json }
       - run: npm ci
         working-directory: Module_04/demo
+      - run: npx tsc --noEmit
+        working-directory: Module_04/demo
       - run: npm test
         working-directory: Module_04/demo

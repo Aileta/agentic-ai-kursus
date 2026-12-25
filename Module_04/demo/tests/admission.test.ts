@@ -20,7 +20,7 @@ for (const program of PROGRAMS) {
     assert.deepEqual(a.missing, []);
 
     // Ровно один пробел за раз — допуска нет, причина названа.
-    const cases: [string, Parameters<typeof addStudent>[1], RegExp][] = [
+    const cases: [string, Omit<Parameters<typeof addStudent>[1], "stage">, RegExp][] = [
       ["не хватает 1 € оплаты", { paid: full - 1, theory: 4, practice: 3, docs: true }, /долг 1 €/],
       ["нет оплаты вообще", { paid: 0, theory: 4, practice: 3, docs: true }, new RegExp(`долг ${full} €`)],
       ["3 теории вместо 4", { paid: full, theory: 3, practice: 3, docs: true }, /курс 6 из 7/],
