@@ -25,7 +25,8 @@ server.tool("move_student", "Перевести ученика на другой
 server.tool("add_student", "Добавить ученика на первый этап",
   { full_name: z.string().min(1), phone: z.string().min(1), email: z.string().email(), program: z.string().min(1) },
   (a) => run(() => core.addStudent(db, a)));
-server.tool("list_weather", "Погода по дням, загруженная из внешнего источника", { days: z.number().int().optional() },
-  ({ days }) => run(() => core.listWeather(db, days)));
+server.tool("list_weather", "Погода по дням, загруженная из внешнего источника. По умолчанию — последние дни до сегодняшнего, прогноз на будущее только при forecast=true",
+  { days: z.number().int().optional(), forecast: z.boolean().optional() },
+  ({ days, forecast }) => run(() => core.listWeather(db, days, forecast)));
 
 await server.connect(new StdioServerTransport());

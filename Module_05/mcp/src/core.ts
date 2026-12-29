@@ -86,8 +86,11 @@ export function addStudent(db: Db, p: { full_name: string; phone: string; email:
   return getStudent(db, Number(r.lastInsertRowid));
 }
 
-export function listWeather(db: Db, days = 7) {
-  return db.prepare("SELECT date, place, t_max, t_min, precip_mm FROM weather_daily ORDER BY date DESC LIMIT ?").all(Math.min(days, 90));
+// По умолчанию только дни до сегодняшнего включительно; прогноз на будущие дни — по просьбе (forecast: true).
+export function listWeather(db: Db, days = 7, forecast = false, today = new Date().toISOString().slice(0, 10)) {
+  const upTo = forecast ? "9999-12-31" : today;
+  return db.prepare("SELECT date, place, t_max, t_min, precip_mm FROM weather_daily WHERE date <= ? ORDER BY date DESC LIMIT ?")
+    .all(upTo, Math.min(days, 90));
 }
 
 export function stagesSummary(db: Db) {

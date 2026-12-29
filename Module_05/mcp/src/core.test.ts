@@ -48,3 +48,10 @@ test("нет файла базы — понятная ошибка, пустая
   assert.throws(() => openDb("/tmp/net-takogo-faila/x.db"), /Файл базы не найден/);
   assert.ok(DEFAULT_DB.endsWith("Module_04/app/data/school.db"));
 });
+
+test("погода «за последние дни» не показывает будущие даты, прогноз — только по просьбе", () => {
+  const db = fresh();
+  saveRows(db, toRows({ time: ["2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30"], temperature_2m_max: [1, 2, 3, 4, 5], temperature_2m_min: [0, 0, 0, 0, 0], precipitation_sum: [0, 0, 0, 0, 0] }, "Tallinn"));
+  assert.deepEqual(listWeather(db, 3, false, "2026-12-28").map((r) => (r as { date: string }).date), ["2026-12-28", "2026-12-27", "2026-12-26"]);
+  assert.equal((listWeather(db, 3, true, "2026-12-28")[0] as { date: string }).date, "2026-12-30");
+});
