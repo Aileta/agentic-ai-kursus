@@ -1,11 +1,11 @@
 // MCP-сервер приложения «Ученики и этапы»: даёт агенту инструменты для работы с данными.
-// Запуск: DB_PATH=../../Module_04/app/data/school.db npm start (подключается по stdio).
+// Запуск: подключается к агенту по stdio. База по умолчанию — Module_04/app/data/school.db, другой файл — переменная DB_PATH.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import * as core from "./core.ts";
 
-const db = core.openDb(process.env.DB_PATH ?? "../../Module_04/app/data/school.db");
+const db = core.openDb(core.dbPath());
 const server = new McpServer({ name: "ucheniki-i-etapy", version: "0.1.0" });
 const out = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v, null, 2) }] });
 const run = (f: () => unknown) => {

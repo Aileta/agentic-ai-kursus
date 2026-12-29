@@ -1,8 +1,20 @@
 // Логика приложения: чтение и изменение учебной базы «Ученики и этапы».
 // Сервер MCP (server.ts) только вызывает эти функции — так их легко проверять тестами.
 import Database from "better-sqlite3";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+
+// База по умолчанию — файл учебного приложения М04, путь считается от этого файла, а не от папки запуска.
+export const DEFAULT_DB = fileURLToPath(new URL("../../../Module_04/app/data/school.db", import.meta.url));
+
+export function dbPath() {
+  return process.env.DB_PATH ?? DEFAULT_DB;
+}
 
 export function openDb(path: string) {
+  if (path !== ":memory:" && !fs.existsSync(path)) {
+    throw new Error(`Файл базы не найден: ${path}. Сначала создайте её: cd Module_04/app && npm install && npm run seed`);
+  }
   const db = new Database(path);
   db.pragma("foreign_keys = ON");
   db.exec(`CREATE TABLE IF NOT EXISTS weather_daily (
@@ -26,6 +38,10 @@ export function listStages(db: Db) {
 export function listStudents(db: Db, opts: { stage?: string; search?: string; limit?: number } = {}) {
   const where: string[] = [];
   const args: unknown[] = [];
+  if (opts.stage && !db.prepare("SELECT 1 FROM stages WHERE name = ?").get(opts.stage)) {
+    const names = (db.prepare("SELECT name FROM stages ORDER BY position").all() as { name: string }[]).map((r) => `«${r.name}»`).join(", ");
+    throw new Error(`Нет этапа «${opts.stage}». Есть: ${names}`);
+  }
   if (opts.stage) { where.push("g.name = ?"); args.push(opts.stage); }
   if (opts.search) { where.push("s.full_name LIKE ?"); args.push(`%${opts.search}%`); }
   const sql = `SELECT s.id, s.full_name, s.program, g.name AS stage

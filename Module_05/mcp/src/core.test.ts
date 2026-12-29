@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openDb, listStudents, moveStudent, addStudent, listWeather, stagesSummary } from "./core.ts";
+import { DEFAULT_DB, openDb, listStudents, moveStudent, addStudent, listWeather, stagesSummary } from "./core.ts";
 import { toRows, saveRows } from "./import-weather.ts";
 import fs from "node:fs";
+
 
 const SCHEMA = new URL("../../../Module_04/app/lib/schema.sql", import.meta.url);
 function fresh() {
@@ -36,4 +37,14 @@ test("импорт погоды идемпотентен: повторная з�
   const rows = toRows({ time: ["2026-12-01", "2026-12-02"], temperature_2m_max: [1, 2], temperature_2m_min: [-3, -2], precipitation_sum: [0, 1.5] }, "Tallinn");
   saveRows(db, rows); saveRows(db, rows);
   assert.equal(listWeather(db, 30).length, 2);
+});
+
+test("неизвестный этап — понятная ошибка, а не пустой список", () => {
+  const db = fresh(); seed(db);
+  assert.throws(() => listStudents(db, { stage: "Нет такого" }), /Есть: «Заявка»/);
+});
+
+test("нет файла базы — понятная ошибка, пустая база не создаётся", () => {
+  assert.throws(() => openDb("/tmp/net-takogo-faila/x.db"), /Файл базы не найден/);
+  assert.ok(DEFAULT_DB.endsWith("Module_04/app/data/school.db"));
 });

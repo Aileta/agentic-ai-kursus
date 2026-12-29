@@ -13,10 +13,14 @@
 ```
 cd Module_04/app && npm install && npm run seed     # база с учениками
 cd ../../Module_05/mcp && npm install
-DB_PATH=../../Module_04/app/data/school.db npm run import:weather
+npm run import:weather
 npm test
 ```
-Подключение к агенту (Claude Code): `claude mcp add ucheniki -e DB_PATH=<путь к school.db> -- npx tsx <путь>/mcp/src/server.ts`
+Подключение к агенту (Claude Code), `<путь>` — полный путь до папки `Module_05/mcp`:
+```
+claude mcp add ucheniki -- <путь>/node_modules/.bin/tsx <путь>/src/server.ts
+```
+База по умолчанию — `Module_04/app/data/school.db`; другая — через переменную `DB_PATH`.
 
 ## Ограничения
 - Сервер работает локально (stdio), ключ и открытый адрес не нужны. Для доступа по сети понадобится HTTP-вариант с ключом.

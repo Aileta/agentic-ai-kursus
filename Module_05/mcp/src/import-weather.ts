@@ -1,6 +1,6 @@
 // Загрузка внешних данных: суточная погода из открытого API Open-Meteo (ключ не нужен).
-// Запуск: DB_PATH=... npm run import:weather. Повторный запуск обновляет те же дни, дублей нет.
-import { openDb } from "./core.ts";
+// Запуск: npm run import:weather (другая база — переменная DB_PATH). Повторный запуск обновляет те же дни, дублей нет.
+import { openDb, dbPath } from "./core.ts";
 
 export type Daily = { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_sum: number[] };
 
@@ -26,6 +26,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Open-Meteo ответил ${res.status}`);
   const json = (await res.json()) as { daily: Daily };
-  const db = openDb(process.env.DB_PATH ?? "../../Module_04/app/data/school.db");
+  const db = openDb(dbPath());
   console.log("Загружено дней:", saveRows(db, toRows(json.daily, place)));
 }
