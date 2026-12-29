@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { BarChart3, Command, Database, GraduationCap, Search, Users, Wallet } from "lucide-react";
+import { BarChart3, Bot, Command, Database, GraduationCap, Search, Users, Wallet } from "lucide-react";
 
 const items = [
   { href: "/", label: "Обзор", icon: BarChart3 },
@@ -11,6 +11,7 @@ const items = [
   { href: "/finance/", label: "Финансы", icon: Wallet },
   { href: "/admission/", label: "Аттестация", icon: GraduationCap },
   { href: "/sql/", label: "База", icon: Database },
+  { href: "/agent/", label: "Агент", icon: Bot },
 ];
 
 export function AppNav() {
